@@ -1,0 +1,32 @@
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+# The application is private, so the tests cannot run here. This workflow
+# checks types and test discovery only.
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    env:
+      E2E_DATABASE_URL: postgresql://placeholder
+      E2E_USER_1_EMAIL: owner@example.com
+      E2E_USER_1_PASSWORD: placeholder
+      E2E_USER_2_EMAIL: member@example.com
+      E2E_USER_2_PASSWORD: placeholder
+      E2E_USER_3_EMAIL: outsider@example.com
+      E2E_USER_3_PASSWORD: placeholder
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run test:list
